@@ -613,6 +613,15 @@ def handle_socket_json(json):
                     last_manual_time = time.time()
         except Exception:
             pass
+        # suppress idle web heartbeat (T:1 L:0 R:0) during auto-nav so it does not stop nav2
+        try:
+            if str(json.get('T')) == '1' and float(json.get('L', 0)) == 0.0 and float(json.get('R', 0)) == 0.0:
+                with open('/dev/shm/nav_active.json') as _f:
+                    _nav = json.load(_f)
+                if time.time() - float(_nav.get('ts', 0)) < 2.0:
+                    return
+        except Exception:
+            pass
         base.base_json_ctrl(json)
     except Exception as e:
         print("Error handling JSON data:", e)
@@ -679,23 +688,16 @@ def base_data_loop():
     sensor_interval = 1
     sensor_read_time = time.time()
     while True:
-        fb = base.feedback_data()
+        # telemetry now comes from ROS (ugv_bringup writes /dev/shm); app.py no longer reads serial
+        fb = None
+        try:
+            with open('/dev/shm/esp_telemetry.json') as _f:
+                fb = json.load(_f)
+        except Exception:
+            pass
+        if fb and isinstance(fb, dict):
+            base.base_data = fb
         cvf.update_base_data(fb)
-        # bridge ESP32 telemetry to ROS container via /dev/shm (atomic)
-        if fb and fb.get('T') == 1001:
-            try:
-                _tmp = '/dev/shm/esp_telemetry.json.tmp'
-                with open(_tmp, 'w') as _f:
-                    json.dump(fb, _f)
-                os.rename(_tmp, '/dev/shm/esp_telemetry.json')
-            except Exception:
-                pass
-        # arm state (только для module_type != 2, т.е. не PT)
-        if f['base_config']['module_type'] != 2:
-            base.base_json_ctrl({"T":105})
-            data = base.feedback_data()
-            if data is not None and data.get('T') == 1051:
-                socketio.emit('arm_state_update', data, namespace='/arm_state_update')
 
         # get sensor data
         if base.extra_sensor:

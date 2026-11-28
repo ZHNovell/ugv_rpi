@@ -40,7 +40,12 @@ class ShmTelemetry:
 class ugv_bringup(Node):
     def __init__(self):
         super().__init__('ugv_bringup')
-        # Publishers for IMU data, magnetic field data, odometry, and voltage
+        # Publishers for IMU data, magnetic field data, odometry, and voltage.
+        # NOTE (Orange Pi, as on malinka): wheel odometry (odl/odr) IS published to
+        # odom/odom_raw (in meters) -> base_node integrates it into a REAL /odom pose.
+        # nav2 and slam_toolbox need this real odometry: without it the controller sees
+        # the robot as stationary and aborts with "Failed to make progress", and
+        # slam_toolbox never reaches minimum_travel_distance so the map never grows.
         self.imu_data_raw_publisher_ = self.create_publisher(Imu, "imu/data_raw", 100)
         self.imu_mag_publisher_ = self.create_publisher(MagneticField, "imu/mag", 100)
         self.odom_publisher_ = self.create_publisher(Float32MultiArray, "odom/odom_raw", 100)
@@ -103,10 +108,10 @@ class ugv_bringup(Node):
 
         self.imu_mag_publisher_.publish(msg)
 
-    # Publish odometry data to the ROS topic "odom/odom_raw"
+    # Publish wheel odometry to the ROS topic "odom/odom_raw" (meters, cumulative)
     def publish_odom_raw(self):
         odom_raw_data = self.telemetry.base_data
-        array = [odom_raw_data["odl"] / 100, odom_raw_data["odr"] / 100]
+        array = [float(odom_raw_data["odl"]) / 100.0, float(odom_raw_data["odr"]) / 100.0]
         msg = Float32MultiArray(data=array)
         self.odom_publisher_.publish(msg)
 

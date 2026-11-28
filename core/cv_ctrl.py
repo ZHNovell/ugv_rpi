@@ -542,7 +542,7 @@ class OpencvFuncs():
                         cv2.addWeighted(ov, 1, input_frame, 1, 0, input_frame)
                 except Exception as e:
                     print(f"[cv_ctrl._process_frame_opencv] overlay error: {e}")
-            elif self.show_info_flag:
+            elif False:  # debug info overlay removed
                 if time.time() - self.info_update_time > self.info_show_time:
                     self.show_info_flag = False
                 self.overlay = input_frame.copy()
@@ -555,7 +555,7 @@ class OpencvFuncs():
                                 (round(self.info_scale*640), round(self.info_scale*640 - i * 20)),
                                 cv2.FONT_HERSHEY_SIMPLEX, self.info_deque[i]['size'], self.info_deque[i]['color'], 1)
 
-            if self.show_base_info_flag:
+            if False:  # debug recv overlay removed
                 for i in range(0, len(self.recv_deque)):
                     cv2.putText(input_frame, str(self.recv_deque[i]),
                             (round(0.05*640), round(0.1*640 + i * 13)),
@@ -661,7 +661,7 @@ class OpencvFuncs():
                 cv2.addWeighted(self.overlay, 1, input_frame, 1, 0, input_frame)
             except Exception as e:
                     print("An error occurred:", e)
-        elif self.show_info_flag:
+        elif False:  # debug info overlay removed
             if time.time() - self.info_update_time > self.info_show_time:
                 self.show_info_flag = False
             self.overlay = input_frame.copy()
@@ -676,7 +676,7 @@ class OpencvFuncs():
                             (round(self.info_scale*640), round(self.info_scale*640 - i * 20)), 
                             cv2.FONT_HERSHEY_SIMPLEX, self.info_deque[i]['size'], self.info_deque[i]['color'], 1)
 
-        if self.show_base_info_flag:
+        if False:  # debug recv overlay removed
             for i in range(0, len(self.recv_deque)):
                 cv2.putText(input_frame, str(self.recv_deque[i]), 
                         (round(0.05*640), round(0.1*640 + i * 13)), 
@@ -2246,7 +2246,7 @@ class OpencvFuncs():
         if not input_data:
             return
         try:
-            if self.show_base_info_flag:
+            if False:  # debug recv overlay removed
                 self.recv_deque.appendleft(json.dumps(self.format_json_numbers(input_data)))
             if input_data['T'] == 1003:
                 self.info_deque.appendleft({'text':json.dumps(input_data['mac']),'color':(16,64,255),'size':0.5})

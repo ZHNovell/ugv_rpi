@@ -1,5 +1,6 @@
 # import base_ctrl library
 import sys, os
+import os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), 'core'))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), 'modules'))
 from base_ctrl import BaseController
@@ -688,13 +689,22 @@ def base_data_loop():
     sensor_interval = 1
     sensor_read_time = time.time()
     while True:
-        # telemetry now comes from ROS (ugv_bringup writes /dev/shm); app.py no longer reads serial
+        # Smart telemetry: /dev/shm when ROS is fresh (ugv_bringup writing), else serial directly (no conflict when ROS off)
         fb = None
+        path = '/dev/shm/esp_telemetry.json'
+        ros_fresh = False
         try:
-            with open('/dev/shm/esp_telemetry.json') as _f:
-                fb = json.load(_f)
+            ros_fresh = os.path.exists(path) and (time.time() - os.path.getmtime(path)) < 2.0
         except Exception:
-            pass
+            ros_fresh = False
+        if ros_fresh:
+            try:
+                with open(path) as _f:
+                    fb = json.load(_f)
+            except Exception:
+                fb = None
+        if not (fb and isinstance(fb, dict)):
+            fb = base.feedback_data()
         if fb and isinstance(fb, dict):
             base.base_data = fb
         cvf.update_base_data(fb)

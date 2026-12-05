@@ -28,7 +28,7 @@ class ReadLine:
 		self.sensor_data_max_len = 51
 
 		try:
-			self.lidar_ser = serial.Serial('/dev/ttyACM1', 230400, timeout=1)  # D500/STL-19P
+			self.lidar_ser = serial.Serial('/dev/ttyACM1', 921600, timeout=1)  # STL-27L
 			print("/dev/ttyACM* connected succeed")
 		except:
 			self.lidar_ser = None
@@ -125,7 +125,7 @@ class ReadLine:
 			self.lidar_distances.clear()
 		except Exception as e:
 			print(f"[base_ctrl.lidar_data_recv] error: {e}")
-			self.lidar_ser = serial.Serial('/dev/ttyACM1', 230400, timeout=1)
+			self.lidar_ser = serial.Serial('/dev/ttyACM1', 921600, timeout=1)
 
 
 class BaseController:

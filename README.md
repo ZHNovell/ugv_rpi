@@ -1,8 +1,6 @@
 # Orange Pi 4 Pro UGV Robot
 [🇷🇺 Русская версия](README.ru.md)
 
-[ROS2 software stack](https://github.com/ZHNovell/ugv_ros)
-
 ![GitHub top language](https://img.shields.io/github/languages/top/ZHNovell/ugv_rpi)
 ![GitHub language count](https://img.shields.io/github/languages/count/ZHNovell/ugv_rpi)
 ![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/ZHNovell/ugv_rpi)
@@ -12,6 +10,7 @@
 
 <img width="1088" height="721" alt="UGV Robot" src="https://github.com/user-attachments/assets/368fbf34-2087-4e6b-b819-b5fca5f83acd" />
 
+[ROS2 software stack](https://github.com/ZHNovell/ugv_ros)
 **UGV robot** based on **Orange Pi 4 Pro** (Allwinner A733, NPU 3 TOPS) with an optional **Radxa AICore AX-M1** (AX650N) accelerator and **4 NPU models**: detection, pose, depth, segmentation. It runs **autonomously** (SPI + NVMe) and is controlled via a **web interface**.
 ## 📋 Table of Contents
 
